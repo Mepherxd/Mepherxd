@@ -235,26 +235,28 @@ async function fetchGitHubData(username) {
 }
 
 function buildReadme() {
+  const profileUrl = `https://github.com/${config.username}`;
+  const reposUrl = `${profileUrl}?tab=repositories`;
   const parts = [
     `<div align="center">`,
     ``,
-    `<img src="./assets/studio.svg" width="840" alt="${config.name} — Cyberpunk Pixel Studio" />`,
+    `<a href="${profileUrl}"><img src="./assets/studio.svg" width="840" alt="${config.name} — Cyberpunk Pixel Studio" /></a>`,
     ``,
     `<sub>The monitor scrolls my latest public commits · the shelf holds a book for each language · the window reflects live weather in ${config.weather.city}.</sub>`,
     ``,
   ];
 
   if (config.sections.about) {
-    parts.push(`<img src="./assets/about.svg" width="840" alt="About ${config.name}" />`, ``);
+    parts.push(`<a href="${profileUrl}"><img src="./assets/about.svg" width="840" alt="About ${config.name}" /></a>`, ``);
   }
   if (config.sections.stats) {
-    parts.push(`<img src="./assets/stats.svg" width="840" alt="GitHub Stats" />`, ``);
+    parts.push(`<a href="${reposUrl}"><img src="./assets/stats.svg" width="840" alt="GitHub Stats" /></a>`, ``);
   }
   if (config.sections.activity) {
-    parts.push(`<img src="./assets/activity.svg" width="840" alt="Contribution Activity" />`, ``);
+    parts.push(`<a href="${profileUrl}?tab=overview"><img src="./assets/activity.svg" width="840" alt="Contribution Activity" /></a>`, ``);
   }
   if (config.sections.stack) {
-    parts.push(`<img src="./assets/stack.svg" width="840" alt="Tech Stack" />`, ``);
+    parts.push(`<a href="${reposUrl}"><img src="./assets/stack.svg" width="840" alt="Tech Stack" /></a>`, ``);
   }
 
   parts.push(`</div>`, ``);

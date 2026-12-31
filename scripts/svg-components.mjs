@@ -998,12 +998,12 @@ export function renderActivitySvg(config, data) {
     }
   }
 
-  // Legend swatches (top-right aligned to grid edge)
+  // Legend swatches (top-right aligned to grid edge, clean breathing room)
   const legendRight = startX + weeks * step - gap;
   const legendSwatches = levels
     .map(
       (lv, i) =>
-        `<rect x="${legendRight - 30 - (4 - i) * 13}" y="30" width="9" height="9" rx="2" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
+        `<rect x="${legendRight - 36 - (4 - i) * 13}" y="30" width="9" height="9" rx="2" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
     )
     .join("");
 
@@ -1031,7 +1031,7 @@ export function renderActivitySvg(config, data) {
   <!-- Subtle Legend -->
   <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#68637d" class="sans">Less</text>
   ${legendSwatches}
-  <text x="${legendRight - 24}" y="38" font-size="9.5" fill="#68637d" class="sans">More</text>
+  <text x="${legendRight - 22}" y="38" font-size="9.5" fill="#68637d" class="sans">More</text>
 
   <!-- Grid -->
   ${monthsSvg}
