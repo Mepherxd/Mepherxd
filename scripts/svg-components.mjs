@@ -879,62 +879,150 @@ export function renderStatsSvg(config, data) {
 export function renderActivitySvg(config, data) {
   const t = config.theme;
   const s = data.stats;
-  const days = data.contributions || []; // array of 52*7 = 364 counts (oldest -> newest)
-  const totalCells = 34 * 7; // crisp spacious grid matching screenshot proportion
+  const days = data.contributions || [];
+  const weeks = 36;
+  const totalCells = weeks * 7;
   const slice = days.slice(-totalCells);
   while (slice.length < totalCells) slice.unshift(0);
 
-  const cell = 12;
+  const cell = 11;
   const gap = 3;
-  const startX = 34;
-  const startY = 66;
+  const step = cell + gap;
+  const startX = 56;
+  const startY = 74;
 
-  // Cyberpunk purple -> cyan -> magenta contribution intensity ramp
-  const levelColor = (count) => {
-    if (count <= 0) return "#1e1738";
-    if (count <= 2) return "#5b21b6";
-    if (count <= 5) return "#a21caf";
-    if (count <= 9) return "#0891b2";
-    return t.cyanBright;
+  // Cohesive, high-craft 5-step ramp: obsidian -> indigo -> violet -> deep cyan -> ice cyan
+  const levels = [
+    { fill: "#171426", stroke: "#25203d" },
+    { fill: "#322666", stroke: "#3f3080" },
+    { fill: "#5b3fd6", stroke: "#6f52e8" },
+    { fill: "#0e8ca8", stroke: "#18a4c4" },
+    { fill: "#67e8f9", stroke: "#a5f3fc" },
+  ];
+  const levelIdx = (count) => {
+    if (count <= 0) return 0;
+    if (count <= 2) return 1;
+    if (count <= 5) return 2;
+    if (count <= 9) return 3;
+    return 4;
   };
 
+  // Build month labels across the 36-week span ending today
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const now = new Date();
+  const monthLabels = [];
+  let prevMonth = -1;
+  for (let w = 0; w < weeks; w++) {
+    const daysAgo = (weeks - 1 - w) * 7;
+    const d = new Date(now.getTime() - daysAgo * 86400000);
+    const m = d.getMonth();
+    if (m !== prevMonth) {
+      if (w === 0 || w - (monthLabels[monthLabels.length - 1]?.w ?? -10) >= 3) {
+        monthLabels.push({ w, label: monthNames[m] });
+        prevMonth = m;
+      }
+    }
+  }
+  const monthsSvg = monthLabels
+    .map(
+      (m) =>
+        `<text x="${startX + m.w * step}" y="${startY - 10}" font-size="9.5" fill="#7d7894" class="sans">${m.label}</text>`
+    )
+    .join("");
+
+  const dayLabelsSvg = [
+    { row: 1, label: "Mon" },
+    { row: 3, label: "Wed" },
+    { row: 5, label: "Fri" },
+  ]
+    .map(
+      (dl) =>
+        `<text x="${startX - 8}" y="${startY + dl.row * step + 8.5}" text-anchor="end" font-size="9" fill="#68637d" class="sans">${dl.label}</text>`
+    )
+    .join("");
+
   const rects = [];
-  for (let w = 0; w < 34; w++) {
+  for (let w = 0; w < weeks; w++) {
     for (let d = 0; d < 7; d++) {
       const idx = w * 7 + d;
       const val = slice[idx] || 0;
-      const cx = startX + w * (cell + gap);
-      const cy = startY + d * (cell + gap);
+      const lv = levels[levelIdx(val)];
+      const cx = startX + w * step;
+      const cy = startY + d * step;
       rects.push(
-        `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2" fill="${levelColor(val)}"/>`
+        `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2.5" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
       );
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="202" viewBox="0 0 840 202" role="img" aria-label="Contribution Activity">
+  // Legend swatches (top-right aligned to grid edge)
+  const legendRight = startX + weeks * step - gap;
+  const legendSwatches = levels
+    .map(
+      (lv, i) =>
+        `<rect x="${legendRight - 30 - (4 - i) * 13}" y="30" width="9" height="9" rx="2" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
+    )
+    .join("");
+
+  const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="210" viewBox="0 0 840 210" role="img" aria-label="Contribution Activity">
   <defs>
+    <linearGradient id="act-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141126"/>
+      <stop offset="100%" stop-color="#0f0c1d"/>
+    </linearGradient>
     <style>
       .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
       .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     </style>
   </defs>
-  <rect x="0.75" y="0.75" width="838.5" height="200.5" rx="15.5" fill="${t.bgCard}" stroke="${t.border}" stroke-width="1.5"/>
-  <rect x="24" y="1" width="120" height="2" fill="${t.cyan}" opacity="0.75"/>
 
-  <text x="34" y="42" font-size="13" fill="${t.magenta}" class="mono" letter-spacing="1.6">&gt; ACTIVITY</text>
+  <rect x="0.75" y="0.75" width="838.5" height="208.5" rx="14" fill="url(#act-bg)" stroke="#241e3b" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <circle cx="32" cy="34.5" r="3" fill="${t.cyan}"/>
+  <text x="43" y="38.5" font-size="11.5" font-weight="600" fill="#e2e8f0" class="mono" letter-spacing="1.4">ACTIVITY</text>
+  <text x="116" y="38.5" font-size="10.5" fill="#68637d" class="sans">· Last 36 weeks</text>
+
+  <!-- Subtle Legend -->
+  <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#68637d" class="sans">Less</text>
+  ${legendSwatches}
+  <text x="${legendRight - 24}" y="38" font-size="9.5" fill="#68637d" class="sans">More</text>
+
+  <!-- Grid -->
+  ${monthsSvg}
+  ${dayLabelsSvg}
   ${rects.join("")}
 
-  <line x1="568" y1="54" x2="568" y2="176" stroke="${t.border}" stroke-width="1"/>
+  <!-- Subtle inner footer -->
+  <text x="${startX}" y="191" font-size="9.5" fill="#5b5670" class="sans">Daily contribution cadence</text>
+  <text x="${legendRight}" y="191" text-anchor="end" font-size="9.5" fill="#5b5670" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
 
-  <g transform="translate(596, 70)">
-    <text x="0" y="0" font-size="10.5" fill="${t.textDim}" class="mono" letter-spacing="1.2">CURRENT STREAK</text>
-    <text x="0" y="20" font-size="18" font-weight="700" fill="${t.cyanBright}" class="sans">${s.currentStreak} ${s.currentStreak === 1 ? "day" : "days"}</text>
+  <!-- Hairline divider -->
+  <line x1="588" y1="28" x2="588" y2="182" stroke="#221c38" stroke-width="1"/>
 
-    <text x="0" y="48" font-size="10.5" fill="${t.textDim}" class="mono" letter-spacing="1.2">BEST STREAK</text>
-    <text x="0" y="68" font-size="18" font-weight="700" fill="${t.magenta}" class="sans">${s.bestStreak} ${s.bestStreak === 1 ? "day" : "days"}</text>
+  <!-- Refined KPI Column -->
+  <g transform="translate(616, 46)">
+    <text x="0" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">THIS YEAR</text>
+    <text x="0" y="25" font-size="23" font-weight="700" fill="#f8fafc" class="sans">${fmtNum(s.thisYear)}</text>
+    <text x="0" y="40" font-size="10" fill="#5b5670" class="sans">contributions</text>
 
-    <text x="0" y="96" font-size="10.5" fill="${t.textDim}" class="mono" letter-spacing="1.2">THIS YEAR</text>
-    <text x="0" y="116" font-size="18" font-weight="700" fill="${t.text}" class="sans">${s.thisYear}</text>
+    <line x1="0" y1="53" x2="190" y2="53" stroke="#1e1833" stroke-width="1"/>
+
+    <g transform="translate(0, 74)">
+      <circle cx="3" cy="-3.5" r="2.5" fill="${t.cyanBright}"/>
+      <text x="12" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">CURRENT STREAK</text>
+      <text x="0" y="22" font-size="18" font-weight="600" fill="#f1f5f9" class="sans">${s.currentStreak} <tspan font-size="12" font-weight="400" fill="#7d7894">${s.currentStreak === 1 ? "day" : "days"}</tspan></text>
+    </g>
+
+    <line x1="0" y1="108" x2="190" y2="108" stroke="#1e1833" stroke-width="1"/>
+
+    <g transform="translate(0, 129)">
+      <circle cx="3" cy="-3.5" r="2.5" fill="#8b5cf6"/>
+      <text x="12" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">LONGEST STREAK</text>
+      <text x="0" y="22" font-size="18" font-weight="600" fill="#f1f5f9" class="sans">${s.bestStreak} <tspan font-size="12" font-weight="400" fill="#7d7894">${s.bestStreak === 1 ? "day" : "days"}</tspan></text>
+    </g>
   </g>
 </svg>`;
 }
