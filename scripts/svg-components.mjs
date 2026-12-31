@@ -942,9 +942,8 @@ function toIsoDate(dt) {
 export function renderActivitySvg(config, data) {
   const t = config.theme;
   const s = data.stats;
-  const weeks = 36;
 
-  // Map YYYY-MM-DD -> count (supports both {date, count} objects and legacy numeric arrays)
+  // Map YYYY-MM-DD -> count
   const countMap = new Map();
   for (const item of data.contributions || []) {
     if (item && typeof item === "object" && item.date) {
@@ -952,19 +951,25 @@ export function renderActivitySvg(config, data) {
     }
   }
 
-  // Anchor to today's actual calendar date in the user's configured timezone
+  // Exact 365-day window ending today in the user's configured timezone (inclusive)
   const { y: ty, m: tm, d: td } = getTodayKeyInTz(config.weather?.timezone || "Asia/Kolkata");
   const todayUtc = new Date(Date.UTC(ty, tm - 1, td));
-  const todayDow = todayUtc.getUTCDay(); // 0=Sun .. 6=Sat
-  const currentWeekSun = new Date(todayUtc.getTime() - todayDow * 86400000);
-  const gridStart = new Date(currentWeekSun.getTime() - (weeks - 1) * 7 * 86400000);
-  const totalDaysRendered = (weeks - 1) * 7 + todayDow + 1;
+  const todayTime = todayUtc.getTime();
+  const rangeStartUtc = new Date(todayTime - 364 * 86400000);
+  const rangeStartTime = rangeStartUtc.getTime();
+
+  // Align grid columns to real Sun..Sat weeks spanning the exact 365 days
+  const gridStart = new Date(rangeStartTime - rangeStartUtc.getUTCDay() * 86400000);
+  const todayDow = todayUtc.getUTCDay();
+  const currentWeekSun = new Date(todayTime - todayDow * 86400000);
+  const weeks = Math.round((currentWeekSun.getTime() - gridStart.getTime()) / (7 * 86400000)) + 1;
 
   const cell = 11;
   const gap = 3;
   const step = cell + gap;
-  const startX = 56;
-  const startY = 74;
+  const gridWidth = weeks * step - gap;
+  const startX = Math.round(420 - gridWidth / 2) + 12; // balanced with left weekday gutter
+  const startY = 72;
 
   // Cohesive, high-craft 5-step ramp: obsidian -> indigo -> violet -> deep cyan -> ice cyan
   const levels = [
@@ -982,18 +987,18 @@ export function renderActivitySvg(config, data) {
     return 4;
   };
 
-  // Accurate month headers placed on the exact week column where each month starts
+  // Accurate month headers placed on the exact week column where each month begins
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monthLabels = [];
   for (let w = 0; w < weeks; w++) {
     const colStart = new Date(gridStart.getTime() + w * 7 * 86400000);
     const colEnd = new Date(colStart.getTime() + 6 * 86400000);
     if (w === 0) {
-      monthLabels.push({ w, label: monthNames[colStart.getUTCMonth()] });
+      monthLabels.push({ w, label: monthNames[rangeStartUtc.getUTCMonth()] });
     } else if (colStart.getUTCMonth() !== colEnd.getUTCMonth() || colStart.getUTCDate() === 1) {
       const targetMonth = colStart.getUTCDate() === 1 ? colStart.getUTCMonth() : colEnd.getUTCMonth();
-      const lastW = monthLabels[monthLabels.length - 1]?.w ?? -10;
-      if (w - lastW >= 2) {
+      const prev = monthLabels[monthLabels.length - 1];
+      if (!prev || (w - prev.w >= 3 && prev.label !== monthNames[targetMonth])) {
         monthLabels.push({ w, label: monthNames[targetMonth] });
       }
     }
@@ -1017,11 +1022,11 @@ export function renderActivitySvg(config, data) {
     .join("");
 
   const rects = [];
-  const todayTime = todayUtc.getTime();
   for (let w = 0; w < weeks; w++) {
     for (let d = 0; d < 7; d++) {
       const cellDate = new Date(gridStart.getTime() + (w * 7 + d) * 86400000);
-      if (cellDate.getTime() > todayTime) continue; // omit future days in the current week
+      const cellTime = cellDate.getTime();
+      if (cellTime < rangeStartTime || cellTime > todayTime) continue; // literally 365 days exact
       const key = toIsoDate(cellDate);
       const val = countMap.get(key) || 0;
       const lv = levels[levelIdx(val)];
@@ -1033,21 +1038,19 @@ export function renderActivitySvg(config, data) {
     }
   }
 
-  const startLabel = `${monthNames[gridStart.getUTCMonth()]} ${gridStart.getUTCDate()}`;
+  const startLabel = `${monthNames[rangeStartUtc.getUTCMonth()]} ${rangeStartUtc.getUTCDate()}, ${rangeStartUtc.getUTCFullYear()}`;
   const endLabel = `${monthNames[todayUtc.getUTCMonth()]} ${todayUtc.getUTCDate()}, ${todayUtc.getUTCFullYear()}`;
-
-  // Legend swatches (top-right aligned to grid edge, clean breathing room)
-  const legendRight = startX + weeks * step - gap;
+  const legendRight = startX + gridWidth;
   const legendSwatches = levels
     .map(
       (lv, i) =>
-        `<rect x="${legendRight - 36 - (4 - i) * 13}" y="30" width="9" height="9" rx="2" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
+        `<rect x="${legendRight - 36 - (4 - i) * 13}" y="29" width="9" height="9" rx="2" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
     )
     .join("");
 
   const fmtNum = (n) => Number(n || 0).toLocaleString("en-US");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="210" viewBox="0 0 840 210" role="img" aria-label="Contribution Activity">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="258" viewBox="0 0 840 258" role="img" aria-label="365-Day Contribution Activity">
   <defs>
     <linearGradient id="act-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#141126"/>
@@ -1059,51 +1062,47 @@ export function renderActivitySvg(config, data) {
     </style>
   </defs>
 
-  <rect x="0.75" y="0.75" width="838.5" height="208.5" rx="14" fill="url(#act-bg)" stroke="#241e3b" stroke-width="1.2"/>
+  <rect x="0.75" y="0.75" width="838.5" height="256.5" rx="14" fill="url(#act-bg)" stroke="#241e3b" stroke-width="1.2"/>
 
   <!-- Header -->
-  <circle cx="32" cy="34.5" r="3" fill="${t.cyan}"/>
-  <text x="43" y="38.5" font-size="11.5" font-weight="600" fill="#f1f5f9" class="mono" letter-spacing="1.4">ACTIVITY</text>
-  <text x="116" y="38.5" font-size="10.5" fill="#9a95b0" class="sans">· ${totalDaysRendered} days</text>
+  <circle cx="34" cy="33.5" r="3" fill="${t.cyan}"/>
+  <text x="45" y="37.5" font-size="11.5" font-weight="600" fill="#f1f5f9" class="mono" letter-spacing="1.4">ACTIVITY</text>
+  <text x="118" y="37.5" font-size="10.5" fill="#9a95b0" class="sans">· 365 days (${escapeXml(startLabel)} – ${escapeXml(endLabel)})</text>
 
   <!-- Subtle Legend -->
-  <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#9a95b0" class="sans">Less</text>
+  <text x="${legendRight - 96}" y="37" text-anchor="end" font-size="9.5" fill="#9a95b0" class="sans">Less</text>
   ${legendSwatches}
-  <text x="${legendRight - 19}" y="38" font-size="9.5" fill="#9a95b0" class="sans">More</text>
+  <text x="${legendRight - 19}" y="37" font-size="9.5" fill="#9a95b0" class="sans">More</text>
 
-  <!-- Grid -->
+  <!-- Full-Year 365-Day Grid -->
   ${monthsSvg}
   ${dayLabelsSvg}
   ${rects.join("")}
 
-  <!-- Subtle inner footer -->
-  <text x="${startX}" y="191" font-size="9.5" fill="#8b86a3" class="sans">${escapeXml(startLabel)} – ${escapeXml(endLabel)}</text>
-  <text x="${legendRight}" y="191" text-anchor="end" font-size="9.5" fill="#8b86a3" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
+  <!-- Hairline Divider -->
+  <line x1="34" y1="186" x2="806" y2="186" stroke="#221c38" stroke-width="1"/>
 
-  <!-- Hairline divider -->
-  <line x1="588" y1="28" x2="588" y2="182" stroke="#221c38" stroke-width="1"/>
+  <!-- Sleek 3-Column KPI Strip -->
+  <g transform="translate(46, 208)">
+    <text x="0" y="0" font-size="10" font-weight="500" fill="#8b86a3" class="mono" letter-spacing="1.2">THIS YEAR</text>
+    <text x="0" y="25" font-size="21" font-weight="700" fill="#f8fafc" class="sans">${fmtNum(s.thisYear)} <tspan font-size="11.5" font-weight="400" fill="#8b86a3">contributions</tspan></text>
+  </g>
 
-  <!-- Refined KPI Column -->
-  <g transform="translate(616, 46)">
-    <text x="0" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">THIS YEAR</text>
-    <text x="0" y="25" font-size="23" font-weight="700" fill="#f8fafc" class="sans">${fmtNum(s.thisYear)}</text>
-    <text x="0" y="40" font-size="10" fill="#5b5670" class="sans">contributions</text>
+  <line x1="296" y1="198" x2="296" y2="238" stroke="#221c38" stroke-width="1"/>
 
-    <line x1="0" y1="53" x2="190" y2="53" stroke="#1e1833" stroke-width="1"/>
+  <g transform="translate(322, 208)">
+    <circle cx="3" cy="-3.5" r="2.5" fill="${t.cyanBright}"/>
+    <text x="12" y="0" font-size="10" font-weight="500" fill="#8b86a3" class="mono" letter-spacing="1.2">CURRENT STREAK</text>
+    <text x="0" y="25" font-size="21" font-weight="700" fill="#f8fafc" class="sans">${s.currentStreak} <tspan font-size="11.5" font-weight="400" fill="#8b86a3">${s.currentStreak === 1 ? "day" : "days"}</tspan></text>
+  </g>
 
-    <g transform="translate(0, 74)">
-      <circle cx="3" cy="-3.5" r="2.5" fill="${t.cyanBright}"/>
-      <text x="12" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">CURRENT STREAK</text>
-      <text x="0" y="22" font-size="18" font-weight="600" fill="#f1f5f9" class="sans">${s.currentStreak} <tspan font-size="12" font-weight="400" fill="#7d7894">${s.currentStreak === 1 ? "day" : "days"}</tspan></text>
-    </g>
+  <line x1="560" y1="198" x2="560" y2="238" stroke="#221c38" stroke-width="1"/>
 
-    <line x1="0" y1="108" x2="190" y2="108" stroke="#1e1833" stroke-width="1"/>
-
-    <g transform="translate(0, 129)">
-      <circle cx="3" cy="-3.5" r="2.5" fill="#8b5cf6"/>
-      <text x="12" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">LONGEST STREAK</text>
-      <text x="0" y="22" font-size="18" font-weight="600" fill="#f1f5f9" class="sans">${s.bestStreak} <tspan font-size="12" font-weight="400" fill="#7d7894">${s.bestStreak === 1 ? "day" : "days"}</tspan></text>
-    </g>
+  <g transform="translate(586, 208)">
+    <circle cx="3" cy="-3.5" r="2.5" fill="#8b5cf6"/>
+    <text x="12" y="0" font-size="10" font-weight="500" fill="#8b86a3" class="mono" letter-spacing="1.2">LONGEST STREAK</text>
+    <text x="0" y="25" font-size="21" font-weight="700" fill="#f8fafc" class="sans">${s.bestStreak} <tspan font-size="11.5" font-weight="400" fill="#8b86a3">${s.bestStreak === 1 ? "day" : "days"}</tspan></text>
+    <text x="220" y="25" text-anchor="end" font-size="9.5" fill="#8b86a3" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
   </g>
 </svg>`;
 }
