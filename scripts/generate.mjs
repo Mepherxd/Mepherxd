@@ -287,7 +287,7 @@ function buildReadme() {
 
   parts.push(
     `<div align="center">`,
-    `<sub><a href="https://github.com/${config.username}">@${config.username}</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</sub>`,
+    `<sub><a href="https://github.com/${config.username}">@${config.username}</a></sub>`,
     `</div>`,
     ``
   );
@@ -490,7 +490,7 @@ function buildPreviewHtml() {
     </div>
   </section>
 
-  <div class="caption"><a href="https://github.com/${encodeURIComponent(config.username)}">@${safeUser}</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</div>
+  <div class="caption"><a href="https://github.com/${encodeURIComponent(config.username)}">@${safeUser}</a></div>
 
   <dialog class="nb-modal" id="nb-modal">
     <div class="modal-top">
