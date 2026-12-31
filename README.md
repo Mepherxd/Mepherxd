@@ -85,5 +85,5 @@ git push
 </details>
 
 <div align="center">
-<sub><a href="https://github.com/mepherxd">@mepherxd</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</sub>
+<sub><a href="https://github.com/mepherxd">@mepherxd</a></sub>
 </div>
