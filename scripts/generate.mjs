@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  escapeXml,
   renderStudioSvg,
   renderAboutSvg,
   renderStatsSvg,
@@ -297,14 +298,17 @@ function buildReadme() {
 function buildPreviewHtml() {
   const notebooks = Array.isArray(config.notebooks) ? config.notebooks : [];
   const notebooksJson = JSON.stringify(notebooks).replace(/</g, "\\u003c");
+  const safeUser = escapeXml(config.username);
+  const safeCity = escapeXml(config.weather.city);
+  const safeColor = (c) => (/^#[0-9a-fA-F]{3,8}$/.test(String(c || "")) ? c : "#22d3ee");
   const bookButtons = notebooks
     .map(
       (nb) =>
-        `<button class="nb-btn" data-id="${nb.id}" style="--nb-color:${nb.color || "#22d3ee"}">
+        `<button class="nb-btn" data-id="${escapeXml(nb.id)}" style="--nb-color:${safeColor(nb.color)}">
           <span class="nb-spine"></span>
-          <span class="nb-icon">${nb.icon || "📘"}</span>
-          <span class="nb-title">${nb.title}</span>
-          <span class="nb-status">${nb.status}</span>
+          <span class="nb-icon">${escapeXml(nb.icon || "📘")}</span>
+          <span class="nb-title">${escapeXml(nb.title)}</span>
+          <span class="nb-status">${escapeXml(nb.status)}</span>
         </button>`
     )
     .join("\n      ");
@@ -314,7 +318,7 @@ function buildPreviewHtml() {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${config.username} / README.md — Preview</title>
+  <title>${safeUser} / README.md — Preview</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -463,14 +467,14 @@ function buildPreviewHtml() {
 </head>
 <body>
   <div class="bar">
-    <span><strong>${config.username}</strong> / README.md</span>
+    <span><strong>${safeUser}</strong> / README.md</span>
     <span>Interactive Local Preview (GitHub Dark)</span>
   </div>
   <div class="studio-wrap">
     <img src="./assets/studio.svg" alt="Pixel Studio" />
     <button class="shelf-hotspot" id="shelf-btn" title="Click to open interactive notebooks"></button>
   </div>
-  <div class="caption">The monitor scrolls my latest public commits · the shelf holds a book for each language · the window reflects live weather in ${config.weather.city}.</div>
+  <div class="caption">The monitor scrolls my latest public commits · the shelf holds a book for each language · the window reflects live weather in ${safeCity}.</div>
   <img src="./assets/about.svg" alt="About" />
   <img src="./assets/stats.svg" alt="Stats" />
   <img src="./assets/activity.svg" alt="Activity" />
@@ -486,7 +490,7 @@ function buildPreviewHtml() {
     </div>
   </section>
 
-  <div class="caption"><a href="https://github.com/${config.username}">@${config.username}</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</div>
+  <div class="caption"><a href="https://github.com/${encodeURIComponent(config.username)}">@${safeUser}</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</div>
 
   <dialog class="nb-modal" id="nb-modal">
     <div class="modal-top">
