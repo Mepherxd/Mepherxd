@@ -37,7 +37,7 @@
   <!-- Refined KPI Column -->
   <g transform="translate(616, 46)">
     <text x="0" y="0" font-size="10" font-weight="500" fill="#7d7894" class="mono" letter-spacing="1.1">THIS YEAR</text>
-    <text x="0" y="25" font-size="23" font-weight="700" fill="#f8fafc" class="sans">4</text>
+    <text x="0" y="25" font-size="23" font-weight="700" fill="#f8fafc" class="sans">5</text>
     <text x="0" y="40" font-size="10" fill="#5b5670" class="sans">contributions</text>
 
     <line x1="0" y1="53" x2="190" y2="53" stroke="#1e1833" stroke-width="1"/>
