@@ -127,31 +127,68 @@ function getSkyPalette(hour, weatherType) {
 }
 
 function renderBooks(books, t) {
-  // Two shelves on the right side: shelf 1 at y=162, shelf 2 at y=220
-  const list = books.slice(0, 12);
-  const shelf1 = list.slice(0, 6);
-  const shelf2 = list.slice(6, 12);
-  const drawRow = (items, baseY) => {
-    let x = 626;
-    const parts = [];
-    items.forEach((b, idx) => {
-      const w = 14 + (idx % 2) * 3;
-      const h = 32 + ((idx * 7) % 10);
-      const y = baseY - h;
-      const col = b.color || t.cyan;
-      const delay = ((idx * 0.65) % 4).toFixed(2);
-      parts.push(`<g class="book" style="animation-delay:${delay}s">`);
-      parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${col}" opacity="0.92"/>`);
-      parts.push(`<rect x="${x + 2}" y="${y + 5}" width="${w - 4}" height="3" fill="#0d0a1a" opacity="0.35"/>`);
-      parts.push(`<rect x="${x + 2}" y="${baseY - 7}" width="${w - 4}" height="2" fill="#f8fafc" opacity="0.45"/>`);
-      parts.push(`<rect x="${x}" y="${y}" width="2" height="${h}" fill="#f8fafc" opacity="0.22"/>`);
-      parts.push(`<rect class="book-glint" style="animation-delay:${delay}s" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="1" fill="#f8fafc" opacity="0"/>`);
-      parts.push(`</g>`);
-      x += w + 4;
-    });
-    return parts.join("");
-  };
-  return drawRow(shelf1, 158) + drawRow(shelf2, 218);
+  // Top shelf (y=158): up to 5 vertical books (room for Wi-Fi router at x=744..778)
+  const shelf1 = books.slice(0, 5);
+  let x = 624;
+  const parts = [];
+  shelf1.forEach((b, idx) => {
+    const w = 15 + (idx % 2) * 3;
+    const h = 32 + ((idx * 7) % 10);
+    const y = 158 - h;
+    const col = b.color || t.cyan;
+    const delay = ((idx * 0.65) % 4).toFixed(2);
+    parts.push(`<g class="book" style="animation-delay:${delay}s">`);
+    parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${col}" opacity="0.92"/>`);
+    parts.push(`<rect x="${x + 2}" y="${y + 5}" width="${w - 4}" height="3" fill="#0d0a1a" opacity="0.35"/>`);
+    parts.push(`<rect x="${x + 2}" y="${158 - 7}" width="${w - 4}" height="2" fill="#f8fafc" opacity="0.45"/>`);
+    parts.push(`<rect x="${x}" y="${y}" width="2" height="${h}" fill="#f8fafc" opacity="0.22"/>`);
+    parts.push(`<rect class="book-glint" style="animation-delay:${delay}s" x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="1" fill="#f8fafc" opacity="0"/>`);
+    parts.push(`</g>`);
+    x += w + 4;
+  });
+
+  // Bottom shelf (y=218): full cozy mix of stacked books, mini succulent, retro trophy, polaroid & leaning books
+  const row2 = `
+    <!-- Horizontal stack of 3 notebooks -->
+    <g transform="translate(626, 198)">
+      <rect x="0" y="13" width="42" height="7" rx="1" fill="#a78bfa"/>
+      <rect x="2" y="15" width="36" height="3" fill="#f8fafc" opacity="0.28"/>
+      <rect x="3" y="6" width="38" height="7" rx="1" fill="${t.cyan}"/>
+      <rect x="5" y="8" width="32" height="3" fill="#0d0a1a" opacity="0.28"/>
+      <rect x="1" y="0" width="35" height="6" rx="1" fill="${t.magenta}"/>
+      <rect x="3" y="2" width="29" height="2" fill="#f8fafc" opacity="0.32"/>
+    </g>
+
+    <!-- Glowing mini pixel lava lamp / orb -->
+    <g transform="translate(680, 186)">
+      <rect x="3" y="26" width="12" height="6" rx="1" fill="#475569"/>
+      <rect x="4" y="6" width="10" height="20" rx="4" fill="#1e1b4b" stroke="${t.cyan}" stroke-width="0.9"/>
+      <circle cx="9" cy="14" r="3" fill="${t.magenta}" class="pulse"/>
+      <circle cx="9" cy="21" r="2.2" fill="${t.cyanBright}" class="pulse" style="animation-delay:0.8s"/>
+      <rect x="5" y="2" width="8" height="4" rx="1" fill="#64748b"/>
+    </g>
+
+    <!-- Mini framed Polaroid photo -->
+    <g transform="translate(708, 188)">
+      <rect x="0" y="0" width="24" height="30" rx="1" fill="#e2e8f0" transform="rotate(-4 12 15)"/>
+      <rect x="3" y="3" width="18" height="17" fill="#312e81" transform="rotate(-4 12 15)"/>
+      <circle cx="15" cy="9" r="3" fill="#fbbf24" transform="rotate(-4 12 15)"/>
+      <rect x="3" y="14" width="18" height="6" fill="#be185d" opacity="0.7" transform="rotate(-4 12 15)"/>
+    </g>
+
+    <!-- Pair of leaning books against right side -->
+    <g transform="translate(740, 184)">
+      <rect x="0" y="4" width="11" height="30" rx="1" fill="#fbbf24" transform="rotate(-10 5 34)"/>
+      <rect x="2" y="10" width="7" height="2" fill="#0d0a1a" opacity="0.35" transform="rotate(-10 5 34)"/>
+      <rect x="14" y="0" width="12" height="34" rx="1" fill="#4ade80"/>
+      <rect x="16" y="6" width="8" height="3" fill="#0d0a1a" opacity="0.35"/>
+      <rect x="16" y="26" width="8" height="2" fill="#f8fafc" opacity="0.45"/>
+      <rect x="27" y="6" width="8" height="28" rx="1" fill="${t.cyan}"/>
+      <rect x="29" y="11" width="4" height="2" fill="#0d0a1a" opacity="0.35"/>
+    </g>
+  `;
+
+  return parts.join("") + row2;
 }
 
 export function renderStudioSvg(config, data) {
@@ -277,8 +314,14 @@ export function renderStudioSvg(config, data) {
         .join("")
     : "";
 
-  // Bookshelf items (real repo languages or starter books)
-  const shelfBooks = data.languages.length > 0 ? data.languages : config.starterBooks;
+  // Merge real repo languages with starter books so the shelf is always full & lively
+  const seenBooks = new Set();
+  const shelfBooks = [...(data.languages || []), ...(config.starterBooks || [])].filter((b) => {
+    const key = String(b.name || "").toLowerCase();
+    if (!key || seenBooks.has(key)) return false;
+    seenBooks.add(key);
+    return true;
+  });
 
   // Vertical wallpaper stripes
   const stripes = Array.from(
