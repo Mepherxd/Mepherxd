@@ -987,19 +987,27 @@ export function renderActivitySvg(config, data) {
     return 4;
   };
 
-  // Accurate month headers placed on the exact week column where each month begins
+  // Accurate month headers: place each month on the exact week column containing its 1st day (within the 365-day window)
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monthLabels = [];
   for (let w = 0; w < weeks; w++) {
-    const colStart = new Date(gridStart.getTime() + w * 7 * 86400000);
-    const colEnd = new Date(colStart.getTime() + 6 * 86400000);
-    if (w === 0) {
-      monthLabels.push({ w, label: monthNames[rangeStartUtc.getUTCMonth()] });
-    } else if (colStart.getUTCMonth() !== colEnd.getUTCMonth() || colStart.getUTCDate() === 1) {
-      const targetMonth = colStart.getUTCDate() === 1 ? colStart.getUTCMonth() : colEnd.getUTCMonth();
+    const colStartTime = gridStart.getTime() + w * 7 * 86400000;
+    let labelMonth = null;
+    for (let d = 0; d < 7; d++) {
+      const dt = new Date(colStartTime + d * 86400000);
+      const tMs = dt.getTime();
+      if (tMs < rangeStartTime || tMs > todayTime) continue;
+      if (w === 0 && labelMonth === null) {
+        labelMonth = dt.getUTCMonth();
+      } else if (dt.getUTCDate() === 1) {
+        labelMonth = dt.getUTCMonth();
+        break;
+      }
+    }
+    if (labelMonth !== null) {
       const prev = monthLabels[monthLabels.length - 1];
-      if (!prev || (w - prev.w >= 3 && prev.label !== monthNames[targetMonth])) {
-        monthLabels.push({ w, label: monthNames[targetMonth] });
+      if (!prev || (w - prev.w >= 2 && prev.label !== monthNames[labelMonth])) {
+        monthLabels.push({ w, label: monthNames[labelMonth] });
       }
     }
   }
