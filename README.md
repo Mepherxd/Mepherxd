@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="./assets/studio.svg" width="840" alt="Mepher Menezes — Cyberpunk Pixel Studio" />
+<a href="https://github.com/mepherxd"><img src="./assets/studio.svg" width="840" alt="Mepher Menezes — Cyberpunk Pixel Studio" /></a>
 
 <sub>The monitor scrolls my latest public commits · the shelf holds a book for each language · the window reflects live weather in Margao, Goa.</sub>
 
-<img src="./assets/about.svg" width="840" alt="About Mepher Menezes" />
+<a href="https://github.com/mepherxd"><img src="./assets/about.svg" width="840" alt="About Mepher Menezes" /></a>
 
-<img src="./assets/stats.svg" width="840" alt="GitHub Stats" />
+<a href="https://github.com/mepherxd?tab=repositories"><img src="./assets/stats.svg" width="840" alt="GitHub Stats" /></a>
 
-<img src="./assets/activity.svg" width="840" alt="Contribution Activity" />
+<a href="https://github.com/mepherxd?tab=overview"><img src="./assets/activity.svg" width="840" alt="Contribution Activity" /></a>
 
-<img src="./assets/stack.svg" width="840" alt="Tech Stack" />
+<a href="https://github.com/mepherxd?tab=repositories"><img src="./assets/stack.svg" width="840" alt="Tech Stack" /></a>
 
 </div>
 
