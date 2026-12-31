@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mepherxd / README.md — Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 48px;
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .bar {
+      width: 100%;
+      max-width: 840px;
+      font-size: 13px;
+      color: #8b949e;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #30363d;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .bar strong { color: #f0f6fc; }
+    .studio-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+    }
+    .shelf-hotspot {
+      position: absolute;
+      left: 73.3%;
+      top: 29.8%;
+      width: 19.8%;
+      height: 27%;
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .shelf-hotspot:hover {
+      border-color: rgba(34, 211, 238, 0.75);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    img { width: 100%; max-width: 840px; height: auto; display: block; }
+    .caption { font-size: 12px; color: #8b949e; text-align: center; margin: 2px 0 8px; }
+    a { color: #67e8f9; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .nb-card {
+      width: 100%;
+      max-width: 840px;
+      background: #131024;
+      border: 1.5px solid #2b214d;
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+    .nb-header {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      letter-spacing: 1.6px;
+      color: #e879f9;
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nb-hint { font-size: 10px; color: #64748b; letter-spacing: 0.6px; }
+    .nb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .nb-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      background: #1a1533;
+      border: 1px solid #2f2556;
+      border-radius: 10px;
+      padding: 12px 14px 12px 18px;
+      color: #f1f5f9;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .nb-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--nb-color);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .nb-spine {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: var(--nb-color);
+    }
+    .nb-icon { font-size: 18px; }
+    .nb-title { font-weight: 700; font-size: 14px; }
+    .nb-status { font-size: 11px; color: #94a3b8; font-family: ui-monospace, monospace; }
+    dialog.nb-modal {
+      width: min(520px, 92vw);
+      background: #131024;
+      color: #f1f5f9;
+      border: 1.5px solid #e879f9;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    dialog.nb-modal::backdrop { background: rgba(7, 5, 16, 0.72); backdrop-filter: blur(2px); }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-title { font-size: 20px; font-weight: 800; margin: 0; }
+    .close-btn {
+      background: #1f193b; border: 1px solid #3c2f6e; color: #cbd5e1;
+      border-radius: 8px; padding: 4px 10px; cursor: pointer; font-family: ui-monospace, monospace;
+    }
+    .modal-status { font-family: ui-monospace, monospace; font-size: 12px; color: #22d3ee; margin: 0 0 12px; }
+    .modal-topics { margin: 0 0 14px; padding-left: 18px; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+    .modal-code {
+      background: #0b0816;
+      border: 1px solid #2b214d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #67e8f9;
+      margin: 0 0 16px;
+    }
+    .modal-link {
+      display: inline-block;
+      font-family: ui-monospace, monospace;
+      font-size: 12.5px;
+      color: #0d0a1a;
+      background: #22d3ee;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .modal-link:hover { background: #67e8f9; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span><strong>mepherxd</strong> / README.md</span>
+    <span>Interactive Local Preview (GitHub Dark)</span>
+  </div>
+  <div class="studio-wrap">
+    <img src="./assets/studio.svg" alt="Pixel Studio" />
+    <button class="shelf-hotspot" id="shelf-btn" title="Click to open interactive notebooks"></button>
+  </div>
+  <div class="caption">The monitor scrolls my latest public commits · the shelf holds a book for each language · the window reflects live weather in Margao, Goa.</div>
+  <img src="./assets/about.svg" alt="About" />
+  <img src="./assets/stats.svg" alt="Stats" />
+  <img src="./assets/activity.svg" alt="Activity" />
+  <img src="./assets/stack.svg" alt="Tech Stack" />
+
+  <section class="nb-card" id="notebooks">
+    <div class="nb-header">
+      <span>&gt; NOTEBOOKS</span>
+      <span class="nb-hint">CLICK A BOOK OR THE SHELF TO OPEN</span>
+    </div>
+    <div class="nb-grid">
+      <button class="nb-btn" data-id="c" style="--nb-color:#22d3ee">
+          <span class="nb-spine"></span>
+          <span class="nb-icon">📘</span>
+          <span class="nb-title">C</span>
+          <span class="nb-status">Learning fundamentals</span>
+        </button>
+      <button class="nb-btn" data-id="python" style="--nb-color:#a78bfa">
+          <span class="nb-spine"></span>
+          <span class="nb-icon">📙</span>
+          <span class="nb-title">Python</span>
+          <span class="nb-status">Exploring & scripting</span>
+        </button>
+      <button class="nb-btn" data-id="web" style="--nb-color:#e879f9">
+          <span class="nb-spine"></span>
+          <span class="nb-icon">📗</span>
+          <span class="nb-title">HTML / CSS / JS</span>
+          <span class="nb-status">Building web stuff</span>
+        </button>
+      <button class="nb-btn" data-id="git" style="--nb-color:#f472b6">
+          <span class="nb-spine"></span>
+          <span class="nb-icon">📓</span>
+          <span class="nb-title">Git & GitHub</span>
+          <span class="nb-status">Daily workflow</span>
+        </button>
+    </div>
+  </section>
+
+  <div class="caption"><a href="https://github.com/mepherxd">@mepherxd</a> · Cyberpunk Pixel Studio · Auto-updated with GitHub Actions</div>
+
+  <dialog class="nb-modal" id="nb-modal">
+    <div class="modal-top">
+      <h2 class="modal-title" id="m-title"></h2>
+      <button class="close-btn" id="m-close">ESC ✕</button>
+    </div>
+    <p class="modal-status" id="m-status"></p>
+    <ul class="modal-topics" id="m-topics"></ul>
+    <pre class="modal-code" id="m-code"></pre>
+    <a class="modal-link" id="m-link" target="_blank" rel="noreferrer">View repositories →</a>
+  </dialog>
+
+  <script>
+    const NOTEBOOKS = [{"id":"c","title":"C","icon":"📘","color":"#22d3ee","repoLanguage":"C","status":"Learning fundamentals","topics":["Pointers & memory basics","Loops, functions & arrays","File I/O & problem solving"],"snippetLang":"c","snippet":"#include \u003cstdio.h>\nint main(void) {\n    printf(\"Hello from FY CSE!\\n\");\n    return 0;\n}"},{"id":"python","title":"Python","icon":"📙","color":"#a78bfa","repoLanguage":"Python","status":"Exploring & scripting","topics":["Data structures & comprehensions","Automation scripts","Small CLI tools"],"snippetLang":"python","snippet":"mood = \"figuring out code\"\nprint(f\"mepherxd :: {mood}\")"},{"id":"web","title":"HTML / CSS / JS","icon":"📗","color":"#e879f9","repoLanguage":"JavaScript","status":"Building web stuff","topics":["Responsive layouts & Flexbox/Grid","DOM manipulation","Interactive mini apps"],"snippetLang":"js","snippet":"const status = () => \"one commit at a time\";\nconsole.log(status());"},{"id":"git","title":"Git & GitHub","icon":"📓","color":"#f472b6","repoLanguage":"","status":"Daily workflow","topics":["Commits, branches & PRs","GitHub Actions automation","Clean READMEs & docs"],"snippetLang":"bash","snippet":"git add .\ngit commit -m \"feat: learn something new\"\ngit push"}];
+    const USERNAME = "mepherxd";
+    const modal = document.getElementById("nb-modal");
+    const openNotebook = (nb) => {
+      if (!nb) return;
+      document.getElementById("m-title").textContent = (nb.icon || "📘") + " " + nb.title;
+      document.getElementById("m-status").textContent = "STATUS // " + (nb.status || "");
+      const ul = document.getElementById("m-topics");
+      ul.innerHTML = "";
+      (nb.topics || []).forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      document.getElementById("m-code").textContent = nb.snippet || "";
+      const url = nb.repoLanguage
+        ? "https://github.com/" + USERNAME + "?tab=repositories&language=" + encodeURIComponent(nb.repoLanguage)
+        : "https://github.com/" + USERNAME + "?tab=repositories";
+      document.getElementById("m-link").href = url;
+      modal.style.borderColor = nb.color || "#e879f9";
+      modal.showModal();
+    };
+    document.querySelectorAll(".nb-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openNotebook(NOTEBOOKS.find((n) => n.id === btn.dataset.id));
+      });
+    });
+    document.getElementById("shelf-btn").addEventListener("click", () => {
+      document.getElementById("notebooks").scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    document.getElementById("m-close").addEventListener("click", () => modal.close());
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+  </script>
+</body>
+</html>

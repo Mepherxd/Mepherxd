@@ -1,0 +1,101 @@
+{
+  "name": "Mepher Menezes",
+  "username": "mepherxd",
+  "headline": "MEPHER MENEZES",
+  "bio": [
+    "First-year CSE student figuring out code, one commit at a time.",
+    "Building cool stuff, breaking things, and learning fast."
+  ],
+  "weather": {
+    "city": "Margao, Goa",
+    "shortLabel": "MARGAO",
+    "latitude": 15.2736,
+    "longitude": 73.9583,
+    "timezone": "Asia/Kolkata"
+  },
+  "timezoneLabel": "IST",
+  "theme": {
+    "bgOuter": "#0d0a1a",
+    "bgCard": "#131024",
+    "border": "#2b214d",
+    "wall": "#16112b",
+    "wallStripe": "#1b1535",
+    "floor": "#1d152e",
+    "floorPlank": "#261c3d",
+    "floorLine": "#130d21",
+    "cyan": "#22d3ee",
+    "cyanBright": "#67e8f9",
+    "magenta": "#e879f9",
+    "magentaDeep": "#a21caf",
+    "purple": "#8b5cf6",
+    "green": "#4ade80",
+    "amber": "#fbbf24",
+    "text": "#f1f5f9",
+    "textMuted": "#94a3b8",
+    "textDim": "#64748b"
+  },
+  "sections": {
+    "about": true,
+    "stats": true,
+    "activity": true,
+    "stack": true,
+    "notebooks": true,
+    "projects": false
+  },
+  "notebooks": [
+    {
+      "id": "c",
+      "title": "C",
+      "icon": "📘",
+      "color": "#22d3ee",
+      "repoLanguage": "C",
+      "status": "Learning fundamentals",
+      "topics": ["Pointers & memory basics", "Loops, functions & arrays", "File I/O & problem solving"],
+      "snippetLang": "c",
+      "snippet": "#include <stdio.h>\nint main(void) {\n    printf(\"Hello from FY CSE!\\n\");\n    return 0;\n}"
+    },
+    {
+      "id": "python",
+      "title": "Python",
+      "icon": "📙",
+      "color": "#a78bfa",
+      "repoLanguage": "Python",
+      "status": "Exploring & scripting",
+      "topics": ["Data structures & comprehensions", "Automation scripts", "Small CLI tools"],
+      "snippetLang": "python",
+      "snippet": "mood = \"figuring out code\"\nprint(f\"mepherxd :: {mood}\")"
+    },
+    {
+      "id": "web",
+      "title": "HTML / CSS / JS",
+      "icon": "📗",
+      "color": "#e879f9",
+      "repoLanguage": "JavaScript",
+      "status": "Building web stuff",
+      "topics": ["Responsive layouts & Flexbox/Grid", "DOM manipulation", "Interactive mini apps"],
+      "snippetLang": "js",
+      "snippet": "const status = () => \"one commit at a time\";\nconsole.log(status());"
+    },
+    {
+      "id": "git",
+      "title": "Git & GitHub",
+      "icon": "📓",
+      "color": "#f472b6",
+      "repoLanguage": "",
+      "status": "Daily workflow",
+      "topics": ["Commits, branches & PRs", "GitHub Actions automation", "Clean READMEs & docs"],
+      "snippetLang": "bash",
+      "snippet": "git add .\ngit commit -m \"feat: learn something new\"\ngit push"
+    }
+  ],
+  "techStackOverride": [],
+  "starterBooks": [
+    { "name": "C", "color": "#22d3ee" },
+    { "name": "Python", "color": "#a78bfa" },
+    { "name": "HTML", "color": "#e879f9" },
+    { "name": "CSS", "color": "#38bdf8" },
+    { "name": "JS", "color": "#fbbf24" },
+    { "name": "Git", "color": "#f472b6" }
+  ],
+  "featuredProjects": []
+}
