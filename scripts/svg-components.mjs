@@ -969,7 +969,7 @@ export function renderActivitySvg(config, data) {
   const monthsSvg = monthLabels
     .map(
       (m) =>
-        `<text x="${startX + m.w * step}" y="${startY - 10}" font-size="9.5" fill="#7d7894" class="sans">${m.label}</text>`
+        `<text x="${startX + m.w * step}" y="${startY - 10}" font-size="9.5" fill="#9a95b0" class="sans">${m.label}</text>`
     )
     .join("");
 
@@ -980,7 +980,7 @@ export function renderActivitySvg(config, data) {
   ]
     .map(
       (dl) =>
-        `<text x="${startX - 8}" y="${startY + dl.row * step + 8.5}" text-anchor="end" font-size="9" fill="#68637d" class="sans">${dl.label}</text>`
+        `<text x="${startX - 8}" y="${startY + dl.row * step + 8.5}" text-anchor="end" font-size="9" fill="#8b86a3" class="sans">${dl.label}</text>`
     )
     .join("");
 
@@ -1025,13 +1025,13 @@ export function renderActivitySvg(config, data) {
 
   <!-- Header -->
   <circle cx="32" cy="34.5" r="3" fill="${t.cyan}"/>
-  <text x="43" y="38.5" font-size="11.5" font-weight="600" fill="#e2e8f0" class="mono" letter-spacing="1.4">ACTIVITY</text>
-  <text x="116" y="38.5" font-size="10.5" fill="#68637d" class="sans">· Last 36 weeks</text>
+  <text x="43" y="38.5" font-size="11.5" font-weight="600" fill="#f1f5f9" class="mono" letter-spacing="1.4">ACTIVITY</text>
+  <text x="116" y="38.5" font-size="10.5" fill="#9a95b0" class="sans">· Last 36 weeks</text>
 
   <!-- Subtle Legend -->
-  <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#68637d" class="sans">Less</text>
+  <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#9a95b0" class="sans">Less</text>
   ${legendSwatches}
-  <text x="${legendRight - 22}" y="38" font-size="9.5" fill="#68637d" class="sans">More</text>
+  <text x="${legendRight - 19}" y="38" font-size="9.5" fill="#9a95b0" class="sans">More</text>
 
   <!-- Grid -->
   ${monthsSvg}
@@ -1039,8 +1039,8 @@ export function renderActivitySvg(config, data) {
   ${rects.join("")}
 
   <!-- Subtle inner footer -->
-  <text x="${startX}" y="191" font-size="9.5" fill="#5b5670" class="sans">Daily contribution cadence</text>
-  <text x="${legendRight}" y="191" text-anchor="end" font-size="9.5" fill="#5b5670" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
+  <text x="${startX}" y="191" font-size="9.5" fill="#8b86a3" class="sans">Daily contribution cadence</text>
+  <text x="${legendRight}" y="191" text-anchor="end" font-size="9.5" fill="#8b86a3" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
 
   <!-- Hairline divider -->
   <line x1="588" y1="28" x2="588" y2="182" stroke="#221c38" stroke-width="1"/>
