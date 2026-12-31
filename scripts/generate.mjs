@@ -73,7 +73,8 @@ function computeStreaks(days) {
   let best = 0;
   let cur = 0;
   for (const d of days) {
-    if (d > 0) {
+    const count = typeof d === "number" ? d : d.count || 0;
+    if (count > 0) {
       cur++;
       if (cur > best) best = cur;
     } else {
@@ -82,7 +83,8 @@ function computeStreaks(days) {
   }
   let current = 0;
   for (let i = days.length - 1; i >= 0; i--) {
-    if (days[i] > 0) current++;
+    const count = typeof days[i] === "number" ? days[i] : days[i].count || 0;
+    if (count > 0) current++;
     else if (i === days.length - 1) continue; // allow today to still be empty
     else break;
   }
@@ -188,7 +190,7 @@ async function fetchGitHubData(username) {
             contributionCalendar {
               totalContributions
               weeks {
-                contributionDays { contributionCount }
+                contributionDays { date contributionCount }
               }
             }
           }
@@ -205,7 +207,10 @@ async function fetchGitHubData(username) {
         const cc = json.data?.user?.contributionsCollection;
         if (cc) {
           const days = (cc.contributionCalendar?.weeks || []).flatMap((w) =>
-            (w.contributionDays || []).map((d) => d.contributionCount || 0)
+            (w.contributionDays || []).map((d) => ({
+              date: d.date,
+              count: d.contributionCount || 0,
+            }))
           );
           const { currentStreak, bestStreak } = computeStreaks(days);
           result.contributions = days;

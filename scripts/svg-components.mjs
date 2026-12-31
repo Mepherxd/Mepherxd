@@ -919,14 +919,46 @@ export function renderStatsSvg(config, data) {
 </svg>`;
 }
 
+function getTodayKeyInTz(timezone = "Asia/Kolkata") {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const y = Number(parts.find((p) => p.type === "year")?.value);
+  const m = Number(parts.find((p) => p.type === "month")?.value);
+  const d = Number(parts.find((p) => p.type === "day")?.value);
+  return { y, m, d };
+}
+
+function toIsoDate(dt) {
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function renderActivitySvg(config, data) {
   const t = config.theme;
   const s = data.stats;
-  const days = data.contributions || [];
   const weeks = 36;
-  const totalCells = weeks * 7;
-  const slice = days.slice(-totalCells);
-  while (slice.length < totalCells) slice.unshift(0);
+
+  // Map YYYY-MM-DD -> count (supports both {date, count} objects and legacy numeric arrays)
+  const countMap = new Map();
+  for (const item of data.contributions || []) {
+    if (item && typeof item === "object" && item.date) {
+      countMap.set(item.date, item.count || 0);
+    }
+  }
+
+  // Anchor to today's actual calendar date in the user's configured timezone
+  const { y: ty, m: tm, d: td } = getTodayKeyInTz(config.weather?.timezone || "Asia/Kolkata");
+  const todayUtc = new Date(Date.UTC(ty, tm - 1, td));
+  const todayDow = todayUtc.getUTCDay(); // 0=Sun .. 6=Sat
+  const currentWeekSun = new Date(todayUtc.getTime() - todayDow * 86400000);
+  const gridStart = new Date(currentWeekSun.getTime() - (weeks - 1) * 7 * 86400000);
+  const totalDaysRendered = (weeks - 1) * 7 + todayDow + 1;
 
   const cell = 11;
   const gap = 3;
@@ -950,19 +982,19 @@ export function renderActivitySvg(config, data) {
     return 4;
   };
 
-  // Build month labels across the 36-week span ending today
+  // Accurate month headers placed on the exact week column where each month starts
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const now = new Date();
   const monthLabels = [];
-  let prevMonth = -1;
   for (let w = 0; w < weeks; w++) {
-    const daysAgo = (weeks - 1 - w) * 7;
-    const d = new Date(now.getTime() - daysAgo * 86400000);
-    const m = d.getMonth();
-    if (m !== prevMonth) {
-      if (w === 0 || w - (monthLabels[monthLabels.length - 1]?.w ?? -10) >= 3) {
-        monthLabels.push({ w, label: monthNames[m] });
-        prevMonth = m;
+    const colStart = new Date(gridStart.getTime() + w * 7 * 86400000);
+    const colEnd = new Date(colStart.getTime() + 6 * 86400000);
+    if (w === 0) {
+      monthLabels.push({ w, label: monthNames[colStart.getUTCMonth()] });
+    } else if (colStart.getUTCMonth() !== colEnd.getUTCMonth() || colStart.getUTCDate() === 1) {
+      const targetMonth = colStart.getUTCDate() === 1 ? colStart.getUTCMonth() : colEnd.getUTCMonth();
+      const lastW = monthLabels[monthLabels.length - 1]?.w ?? -10;
+      if (w - lastW >= 2) {
+        monthLabels.push({ w, label: monthNames[targetMonth] });
       }
     }
   }
@@ -985,18 +1017,24 @@ export function renderActivitySvg(config, data) {
     .join("");
 
   const rects = [];
+  const todayTime = todayUtc.getTime();
   for (let w = 0; w < weeks; w++) {
     for (let d = 0; d < 7; d++) {
-      const idx = w * 7 + d;
-      const val = slice[idx] || 0;
+      const cellDate = new Date(gridStart.getTime() + (w * 7 + d) * 86400000);
+      if (cellDate.getTime() > todayTime) continue; // omit future days in the current week
+      const key = toIsoDate(cellDate);
+      const val = countMap.get(key) || 0;
       const lv = levels[levelIdx(val)];
       const cx = startX + w * step;
       const cy = startY + d * step;
       rects.push(
-        `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2.5" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"/>`
+        `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="2.5" fill="${lv.fill}" stroke="${lv.stroke}" stroke-width="0.6"><title>${key}: ${val}</title></rect>`
       );
     }
   }
+
+  const startLabel = `${monthNames[gridStart.getUTCMonth()]} ${gridStart.getUTCDate()}`;
+  const endLabel = `${monthNames[todayUtc.getUTCMonth()]} ${todayUtc.getUTCDate()}, ${todayUtc.getUTCFullYear()}`;
 
   // Legend swatches (top-right aligned to grid edge, clean breathing room)
   const legendRight = startX + weeks * step - gap;
@@ -1026,7 +1064,7 @@ export function renderActivitySvg(config, data) {
   <!-- Header -->
   <circle cx="32" cy="34.5" r="3" fill="${t.cyan}"/>
   <text x="43" y="38.5" font-size="11.5" font-weight="600" fill="#f1f5f9" class="mono" letter-spacing="1.4">ACTIVITY</text>
-  <text x="116" y="38.5" font-size="10.5" fill="#9a95b0" class="sans">· Last 36 weeks</text>
+  <text x="116" y="38.5" font-size="10.5" fill="#9a95b0" class="sans">· ${totalDaysRendered} days</text>
 
   <!-- Subtle Legend -->
   <text x="${legendRight - 96}" y="38" text-anchor="end" font-size="9.5" fill="#9a95b0" class="sans">Less</text>
@@ -1039,7 +1077,7 @@ export function renderActivitySvg(config, data) {
   ${rects.join("")}
 
   <!-- Subtle inner footer -->
-  <text x="${startX}" y="191" font-size="9.5" fill="#8b86a3" class="sans">Daily contribution cadence</text>
+  <text x="${startX}" y="191" font-size="9.5" fill="#8b86a3" class="sans">${escapeXml(startLabel)} – ${escapeXml(endLabel)}</text>
   <text x="${legendRight}" y="191" text-anchor="end" font-size="9.5" fill="#8b86a3" class="mono">TZ ${escapeXml(config.timezoneLabel || "IST")}</text>
 
   <!-- Hairline divider -->
