@@ -7,12 +7,12 @@
       <rect x="64" y="64" width="152" height="142"/>
     </clipPath>
     <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2e1065"/>
-      <stop offset="55%" stop-color="#7e22ce"/>
-      <stop offset="100%" stop-color="#f472b6"/>
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a5f3fc"/>
     </linearGradient>
     <linearGradient id="lamp-glow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e879f9" stop-opacity="0.24750000000000003"/>
+      <stop offset="0%" stop-color="#e879f9" stop-opacity="0.12100000000000001"/>
       <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="screen-glow" x1="0" y1="0" x2="0" y2="1">
@@ -188,7 +188,7 @@
     </g>
     <!-- Tiny Weather HUD pill -->
     <rect x="56" y="224" width="168" height="18" rx="4" fill="#0d0a1a" stroke="#2b214d" stroke-width="1"/>
-    <text x="140" y="236" text-anchor="middle" font-size="9" fill="#67e8f9" class="mono" letter-spacing="0.6">MARGAO · 25°C · CLEAR NIGHT</text>
+    <text x="140" y="236" text-anchor="middle" font-size="9" fill="#67e8f9" class="mono" letter-spacing="0.6">MARGAO · 33°C · CLEAR</text>
 
     <!-- Nameplate Plaque -->
     <rect x="232" y="30" width="376" height="52" rx="4" fill="#0d0a1a" stroke="#e879f9" stroke-width="2"/>
@@ -235,8 +235,8 @@
       <rect x="-1" y="13" width="2" height="4" fill="#22d3ee"/>
       <rect x="-17" y="-1" width="4" height="2" fill="#22d3ee"/>
       <rect x="13" y="-1" width="4" height="2" fill="#22d3ee"/>
-      <line x1="0" y1="0" x2="0" y2="-11" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" transform="rotate(163.5)"/>
-      <line x1="0" y1="0" x2="0" y2="-15" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" transform="rotate(162)"/>
+      <line x1="0" y1="0" x2="0" y2="-11" stroke="#f1f5f9" stroke-width="2.5" stroke-linecap="round" transform="rotate(340.5)"/>
+      <line x1="0" y1="0" x2="0" y2="-15" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" transform="rotate(126)"/>
       <circle cx="0" cy="0" r="2.5" fill="#e879f9" class="pulse"/>
       <text x="0" y="36" text-anchor="middle" font-size="8" fill="#94a3b8" class="mono" letter-spacing="1">IST</text>
     </g>
